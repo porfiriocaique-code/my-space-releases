@@ -1,0 +1,84 @@
+{
+ "username": "kiqignorante",
+ "fetched_at": "2026-12-18T20:05:52.959Z",
+ "entries": [
+  {
+   "guid": "letterboxd-watch-1633126071",
+   "title": "Avengers: Doomsday",
+   "year": 2026,
+   "watched_on": "2026-12-16",
+   "rating": 1,
+   "rewatch": false,
+   "liked": false,
+   "review": null,
+   "tmdb_id": 1003596,
+   "poster_url": "https://a.ltrbxd.com/resized/film-poster/9/0/3/8/8/9/903889-avengers-doomsday-0-600-0-900-crop.jpg?v=200498b411",
+   "url": "https://letterboxd.com/kiqignorante/film/avengers-doomsday/"
+  },
+  {
+   "guid": "letterboxd-watch-1277319379",
+   "title": "Project Hail Mary",
+   "year": 2026,
+   "watched_on": "2026-04-11",
+   "rating": 5,
+   "rewatch": false,
+   "liked": false,
+   "review": null,
+   "tmdb_id": 687163,
+   "poster_url": "https://a.ltrbxd.com/resized/film-poster/6/1/1/2/8/8/611288-project-hail-mary-0-600-0-900-crop.jpg?v=ac31b6ec03",
+   "url": "https://letterboxd.com/kiqignorante/film/project-hail-mary/"
+  },
+  {
+   "guid": "letterboxd-watch-853624083",
+   "title": "A Minecraft Movie",
+   "year": 2025,
+   "watched_on": "2025-04-04",
+   "rating": 1,
+   "rewatch": false,
+   "liked": false,
+   "review": null,
+   "tmdb_id": 950387,
+   "poster_url": "https://a.ltrbxd.com/resized/film-poster/8/5/4/6/9/1/854691-a-minecraft-movie-0-600-0-900-crop.jpg?v=074e7fed9e",
+   "url": "https://letterboxd.com/kiqignorante/film/a-minecraft-movie/"
+  },
+  {
+   "guid": "letterboxd-watch-813840017",
+   "title": "I'm Still Here",
+   "year": 2024,
+   "watched_on": "2025-02-18",
+   "rating": 4,
+   "rewatch": false,
+   "liked": false,
+   "review": null,
+   "tmdb_id": 1000837,
+   "poster_url": "https://a.ltrbxd.com/resized/film-poster/9/0/1/6/7/1/901671-im-still-here-2024-0-600-0-900-crop.jpg?v=62be7ea503",
+   "url": "https://letterboxd.com/kiqignorante/film/im-still-here-2024/"
+  },
+  {
+   "guid": "letterboxd-watch-581493520",
+   "title": "JUJUTSU KAISEN",
+   "year": 2020,
+   "watched_on": "2024-04-25",
+   "rating": 4,
+   "rewatch": false,
+   "liked": false,
+   "review": null,
+   "tmdb_id": null,
+   "poster_url": "https://a.ltrbxd.com/resized/film-poster/6/8/6/7/3/2/686732-jujutsu-kaisen-0-600-0-900-crop.jpg?v=267dd5fa93",
+   "url": "https://letterboxd.com/kiqignorante/film/jujutsu-kaisen/"
+  },
+  {
+   "guid": "letterboxd-watch-581491233",
+   "title": "Ponyo",
+   "year": 2008,
+   "watched_on": "2024-04-25",
+   "rating": 3.5,
+   "rewatch": false,
+   "liked": false,
+   "review": null,
+   "tmdb_id": 12429,
+   "poster_url": "https://a.ltrbxd.com/resized/film-poster/4/4/5/9/4/44594-ponyo-0-600-0-900-crop.jpg?v=6e5faa20db",
+   "url": "https://letterboxd.com/kiqignorante/film/ponyo/"
+  }
+ ]
+}

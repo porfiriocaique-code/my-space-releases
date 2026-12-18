@@ -1,0 +1,36 @@
+1:"$Sreact.fragment"
+2:"/my-space-releases/_next/static/chunks/1gs-4y1e8mrke.js"
+3:I[7808,["$2"],"themeInitScript"]
+4:I[39756,["$2"],"default"]
+5:I[37457,["$2"],"default"]
+6:"/my-space-releases/_next/static/chunks/2-ue40fbvxqhl.js"
+7:I[22016,["$2","$6"],""]
+9:"ClientSegmentRoot"
+a:I[92825,["$2"],"$9"]
+b:"/my-space-releases/_next/static/chunks/355o_riml3q20.js"
+c:"/my-space-releases/_next/static/chunks/1kghi6nehdzpo.js"
+d:"/my-space-releases/_next/static/chunks/229sgw54i_5tf.js"
+e:I[88537,["$2","$b","$c","$d"],"default"]
+14:"$Sreact.suspense"
+15:"/my-space-releases/_next/static/chunks/2xbs86yqbtmjz.js"
+16:I[2822,["$2","$b","$c","$d","$15"],"GoalsView"]
+17:I[97367,["$2"],"OutletBoundary"]
+19:"ViewportBoundary"
+1a:I[97367,["$2"],"$19"]
+1c:"MetadataBoundary"
+1d:I[97367,["$2"],"$1c"]
+1f:I[68027,["$2"],"default",1]
+:HL["/my-space-releases/_next/static/chunks/2ta1alzs3hvti.css","style"]
+:HL["/my-space-releases/_next/static/media/GeistMono_Variable.p.23cu1et_81sfl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+11:X
+13:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$14",null,{"children":["$","$L16",null,{}]}],[["$","script","script-0",{"src":"/my-space-releases/_next/static/chunks/2xbs86yqbtmjz.js","async":true,"nonce":"$undefined"}]],["$","$L17",null,{"children":["$","$14",null,{"name":"Next.MetadataOutlet","children":"$@18"}]}]]}],"p":false,"v":null}}]]
+12:[["children",{"s":"goals","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$11"},"c":"$Q13"}]]
+10:[["children",{"s":"personal","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$11"},"c":"$Q12"}]]
+8:[["children",{"s":"(app)","h":512,"d":{"r":["$","$1","c",{"children":[[["$","script","script-0",{"src":"/my-space-releases/_next/static/chunks/355o_riml3q20.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/my-space-releases/_next/static/chunks/1kghi6nehdzpo.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/my-space-releases/_next/static/chunks/229sgw54i_5tf.js","async":true,"nonce":"$undefined"}]],["$","$La",null,{"Component":"$e","slots":{"children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"grid min-h-dvh place-items-center bg-bg p-6 text-center","children":["$","div",null,{"children":[["$","p",null,{"className":"text-xs font-medium text-subtle","children":"404"}],["$","h1",null,{"className":"mt-1 text-lg font-semibold","children":"Página não encontrada"}],["$","$L7",null,{"href":"/","className":"mt-4 inline-block text-[13px] text-accent-ink hover:underline","children":"Voltar ao Dashboard"}]]}]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]},"serverProvidedParams":{"params":{},"promises":["$@f"]}}]]}],"p":false,"v":null},"c":"$Q10"}]]
+0:{"P":null,"c":["","personal","goals",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/my-space-releases/_next/static/chunks/2ta1alzs3hvti.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/my-space-releases/_next/static/chunks/1gs-4y1e8mrke.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"pt-BR","data-theme":"light","data-accent":"violet","className":"iaM1Ya_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$3"}}]}],["$","body",null,{"children":["$","$L4",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"grid min-h-dvh place-items-center bg-bg p-6 text-center","children":["$","div",null,{"children":[["$","p",null,{"className":"text-xs font-medium text-subtle","children":"404"}],["$","h1",null,{"className":"mt-1 text-lg font-semibold","children":"Página não encontrada"}],["$","$L7",null,{"href":"/","className":"mt-4 inline-block text-[13px] text-accent-ink hover:underline","children":"Voltar ao Dashboard"}]]}]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]]}],"p":false,"v":null},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1a",null,{"children":"$L1b"}],["$","$L1d",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$14",null,{"name":"Next.Metadata","children":"$L1e"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1f",[["$","link","0",{"rel":"stylesheet","href":"/my-space-releases/_next/static/chunks/2ta1alzs3hvti.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"_WYI63ZDzKg-nph4p5b5b"}
+11:C
+f:"$8:0:1:d:r:props:children:1:props:serverProvidedParams:params"
+1b:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0d0526","media":"(prefers-color-scheme: dark)"}],["$","meta","3",{"name":"theme-color","content":"#f5f2ff","media":"(prefers-color-scheme: light)"}]]
+20:I[27201,["$2"],"IconMark"]
+18:null
+1e:[["$","title","0",{"children":"Objetivos · My Space"}],["$","meta","1",{"name":"description","content":"Your life. Your space. — Sistema pessoal de organização da vida."}],["$","meta","2",{"name":"application-name","content":"My Space"}],["$","link","3",{"rel":"manifest","href":"/my-space-releases/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","4",{"name":"robots","content":"noindex, nofollow"}],["$","meta","5",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","6",{"name":"apple-mobile-web-app-title","content":"My Space"}],["$","meta","7",{"name":"apple-mobile-web-app-status-bar-style","content":"black-translucent"}],["$","link","8",{"rel":"icon","href":"/my-space-releases/icon.svg?icon.3_zqc8ubfn_sq.svg","sizes":"any","type":"image/svg+xml"}],["$","link","9",{"rel":"apple-touch-icon","href":"/my-space-releases/apple-icon.png?apple-icon.3zntnaa2ohaoz.png","sizes":"180x180","type":"image/png"}],["$","$L20","10",{}]]
