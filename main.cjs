@@ -5,6 +5,7 @@ const { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } = require("e
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
+const crypto = require("node:crypto");
 const { registerPluggy } = require("./pluggy.cjs");
 
 const APP_DIR = path.join(__dirname, "app");
@@ -74,16 +75,22 @@ function dataDirReady() {
 
 // ---------- armazenamento em arquivos ----------
 // Um arquivo por coleção (tasks.json, goals.json, preferences.json...).
-const known = new Map(); // arquivo -> mtime visto por último (para detectar mudanças vindas do Drive)
+// arquivo -> { mtime, hash } da última vez que o app leu ou gravou (para notar mudanças vindas do Drive)
+const known = new Map();
+// coleções que mudaram fora do app e cuja tela ainda não foi avisada
+const pending = new Set();
 
 function fileFor(key) {
   const m = KEY_RE.exec(key);
   if (!m) throw new Error("Chave de dados inválida.");
   return path.join(getDataDir(), `${m[1]}.json`);
 }
-function remember(file) {
+const nameOf = (file) => path.basename(file, ".json");
+const hashOf = (raw) => crypto.createHash("sha1").update(raw).digest("hex");
+function remember(file, raw) {
   try {
-    known.set(file, fs.statSync(file).mtimeMs);
+    const mtime = fs.statSync(file).mtimeMs;
+    known.set(file, { mtime, hash: hashOf(raw ?? fs.readFileSync(file)) });
   } catch {
     known.delete(file);
   }
@@ -93,7 +100,10 @@ const store = {
     const file = fileFor(key);
     try {
       const raw = fs.readFileSync(file, "utf8");
-      remember(file);
+      // Leu uma versão diferente da que a tela tem (chegou do outro PC)? A tela precisa recarregar.
+      const prev = known.get(file);
+      remember(file, raw);
+      if (prev && prev.hash !== known.get(file)?.hash) pending.add(nameOf(file));
       // Mesmo formato da versão web: { saved_at, data }. Arquivos antigos (só os dados) também valem.
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && typeof parsed.saved_at === "string" && "data" in parsed) {
@@ -110,9 +120,10 @@ const store = {
     const data = JSON.parse(value); // nunca grava JSON quebrado
     const file = fileFor(key);
     const tmp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ saved_at: new Date().toISOString(), data }, null, 1));
+    const raw = JSON.stringify({ saved_at: new Date().toISOString(), data }, null, 1);
+    fs.writeFileSync(tmp, raw);
     fs.renameSync(tmp, file); // troca atômica: um arquivo nunca fica pela metade
-    remember(file);
+    remember(file, raw);
     return null;
   },
   remove(key) {
@@ -132,16 +143,36 @@ function listDataFiles(dir) {
     return [];
   }
 }
-/** Algum arquivo mudou fora do app (outro PC, via Drive)? */
-function changedOutside() {
+/**
+ * Quais coleções mudaram fora do app (outro PC, via Drive) desde a última olhada?
+ * Compara o conteúdo, não só a data: o Drive às vezes mexe na data sem mudar nada.
+ */
+function collectChanges() {
   const dir = getDataDir();
   const files = new Set(listDataFiles(dir).map((f) => path.join(dir, f)));
+  const changed = new Set(pending);
+  pending.clear();
   for (const f of files) {
-    const mtime = fs.statSync(f).mtimeMs;
-    if (known.get(f) !== mtime) return true;
+    let mtime;
+    try {
+      mtime = fs.statSync(f).mtimeMs;
+    } catch {
+      continue;
+    }
+    const k = known.get(f);
+    if (k && k.mtime === mtime) continue;
+    const raw = fs.readFileSync(f);
+    const hash = hashOf(raw);
+    if (!k || k.hash !== hash) changed.add(nameOf(f));
+    known.set(f, { mtime, hash });
   }
-  for (const f of known.keys()) if (!files.has(f)) return true;
-  return false;
+  for (const f of [...known.keys()]) {
+    if (!files.has(f)) {
+      known.delete(f);
+      changed.add(nameOf(f));
+    }
+  }
+  return [...changed];
 }
 
 function handleSync(channel, fn) {
@@ -251,14 +282,25 @@ function createWindow() {
     }
   });
 
-  // Voltou para a janela e o Drive trouxe mudanças do outro PC? Recarrega.
-  win.on("focus", () => {
+  // O Drive trouxe mudanças do outro PC? Avisa a tela, que recarrega só essas coleções.
+  // Confere a cada poucos segundos e sempre que a janela volta a ficar em primeiro plano.
+  const check = () => {
+    if (win.isDestroyed()) return;
     try {
-      if (changedOutside()) win.webContents.reload();
+      const names = collectChanges();
+      if (names.length) win.webContents.send("data:changed", names);
     } catch {
       /* pasta indisponível: o próximo salvamento mostra o erro */
     }
-  });
+  };
+  try {
+    collectChanges(); // ponto de partida: o que já está na pasta ao abrir não é "mudança"
+  } catch {
+    /* pasta indisponível */
+  }
+  win.on("focus", check);
+  const timer = setInterval(check, 4000);
+  win.on("closed", () => clearInterval(timer));
 
   void win.loadURL("app://myspace/");
   return win;

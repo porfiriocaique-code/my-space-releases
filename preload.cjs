@@ -23,6 +23,12 @@ contextBridge.exposeInMainWorld("myspaceDesktop", {
   version: () => call("app:version"),
   chooseDataDir: () => ipcRenderer.invoke("dir:choose"),
   openDataDir: () => ipcRenderer.invoke("dir:open"),
+  // Avisa quando arquivos da pasta mudam fora do app (outro PC, via Google Drive).
+  onDataChanged: (fn) => {
+    const handler = (_event, names) => fn(Array.isArray(names) ? names.filter((n) => typeof n === "string") : []);
+    ipcRenderer.on("data:changed", handler);
+    return () => ipcRenderer.removeListener("data:changed", handler);
+  },
   pluggy: {
     status: () => invoke("pluggy:status"),
     save: (input) => invoke("pluggy:save", input),
