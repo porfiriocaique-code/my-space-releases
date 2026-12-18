@@ -8,6 +8,7 @@ directories:
 files:
   - main.cjs
   - preload.cjs
+  - pluggy.cjs
   - package.json
   - "!dist/**"
   - app/**/*

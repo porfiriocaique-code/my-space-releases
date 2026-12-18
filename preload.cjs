@@ -8,6 +8,12 @@ function call(channel, ...args) {
   return res.value;
 }
 
+async function invoke(channel, ...args) {
+  const res = await ipcRenderer.invoke(channel, ...args);
+  if (!res || !res.ok) throw new Error(res?.error || "Falha na conexão com o banco.");
+  return res.value;
+}
+
 contextBridge.exposeInMainWorld("myspaceDesktop", {
   getItem: (key) => call("store:get", key),
   setItem: (key, value) => call("store:set", key, value),
@@ -17,4 +23,11 @@ contextBridge.exposeInMainWorld("myspaceDesktop", {
   version: () => call("app:version"),
   chooseDataDir: () => ipcRenderer.invoke("dir:choose"),
   openDataDir: () => ipcRenderer.invoke("dir:open"),
+  pluggy: {
+    status: () => invoke("pluggy:status"),
+    save: (input) => invoke("pluggy:save", input),
+    test: () => invoke("pluggy:test"),
+    sync: (opts) => invoke("pluggy:sync", opts),
+    clear: () => invoke("pluggy:clear"),
+  },
 });

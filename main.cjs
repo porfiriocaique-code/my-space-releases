@@ -5,6 +5,7 @@ const { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } = require("e
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
+const { registerPluggy } = require("./pluggy.cjs");
 
 const APP_DIR = path.join(__dirname, "app");
 const PREFIX = "myspace:v1:";
@@ -160,6 +161,7 @@ handleSync("dir:get", () => getDataDir());
 handleSync("app:version", () => app.getVersion());
 
 ipcMain.handle("dir:open", () => shell.openPath(getDataDir()));
+registerPluggy();
 ipcMain.handle("dir:choose", async (event) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   const res = await dialog.showOpenDialog(win, {
