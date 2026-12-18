@@ -1,6 +1,6 @@
-:HL["/_next/static/chunks/0-nrlz9vj1wk1.css","style"]
+:HL["/_next/static/chunks/0-j7jlcsief4k.css","style"]
 :HL["/_next/static/media/GeistMono_Variable.p.23cu1et_81sfl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"c","k":"self-care/skin","s":["board","calendar","creation","entertainment","personal","settings","tasks","tracking"]},"h":131168,"c":"$Q3"}]]
 1:[["children",{"s":"(app)","h":262240,"c":"$Q2"}]]
-0:{"b":"gfJZr4I4olI1F_3zy0eZi","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"H0qpPaUM2kHL8_jbU5U7v","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

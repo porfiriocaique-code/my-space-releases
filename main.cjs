@@ -294,6 +294,9 @@ async function waitForDataDir() {
   return true;
 }
 
+// Datas, campos de data e números sempre no formato brasileiro, qualquer que seja o idioma do Windows.
+app.commandLine.appendSwitch("lang", "pt-BR");
+
 app.whenReady().then(async () => {
   if (!(await waitForDataDir())) return;
   protocol.handle("app", (req) => {
