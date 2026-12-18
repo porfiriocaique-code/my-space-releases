@@ -2,4 +2,4 @@
 :HL["/_next/static/media/GeistMono_Variable.p.23cu1et_81sfl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"(app)","h":96,"c":"$Q2"}]]
-0:{"b":"PZBFTv7CvBZfjUKg4H67u","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"M1vqlLFtKuh-y-57SghqP","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

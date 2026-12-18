@@ -1,7 +1,7 @@
 {
   "name": "my-space-desktop",
   "productName": "My Space",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "My Space — Sua vida em um App.",
   "author": "My Space",
   "main": "main.cjs",
