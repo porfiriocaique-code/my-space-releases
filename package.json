@@ -1,0 +1,11 @@
+{
+  "name": "my-space-desktop",
+  "productName": "My Space",
+  "version": "0.3.0",
+  "description": "My Space — Sua vida em um App.",
+  "author": "My Space",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": { "dist": "electron-builder --win" },
+  "devDependencies": { "electron": "45.8.1", "electron-builder": "26.18.0" }
+}

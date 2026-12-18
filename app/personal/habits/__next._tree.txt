@@ -1,0 +1,7 @@
+:HL["/_next/static/chunks/1a2wp2k6lap2s.css","style"]
+:HL["/_next/static/media/GeistMono_Variable.p.23cu1et_81sfl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":"habits","h":96,"c":"$Q4"}]]
+2:[["children",{"s":"personal","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"(app)","h":96,"c":"$Q2"}]]
+0:{"b":"PZBFTv7CvBZfjUKg4H67u","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
