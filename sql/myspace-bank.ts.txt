@@ -1,0 +1,191 @@
+// My Space · bancos pelo celular (Open Finance via Pluggy).
+// Supabase › Edge Functions › Deploy a new function › Via Editor › nome "myspace-bank" › cole este arquivo › Deploy.
+// As chaves do Pluggy ficam na tabela bank_keys, que o app não consegue ler (só esta função, com a chave de serviço).
+// Cada pessoa só enxerga as próprias chaves: o dono vem do login (token) de quem chama.
+
+const PLUGGY = (Deno.env.get("PLUGGY_API") || "https://api.pluggy.ai").replace(/\/+$/, "");
+const SB_URL = Deno.env.get("SUPABASE_URL")!;
+// Chave de serviço: a antiga (eyJ…) ou a nova "secret" (sb_secret_…), a que o projeto tiver.
+const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || (() => {
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); return k.default ?? Object.values(k)[0]; } catch { return ""; }
+})() as string;
+const svcHeaders = (): Record<string, string> => ({ apikey: SERVICE, ...(SERVICE.startsWith("eyJ") ? { Authorization: `Bearer ${SERVICE}` } : {}) });
+const ITEM_RE = /^[0-9a-f-]{36}$/i;
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+interface Keys { owner_id: string; client_id: string; client_secret: string; item_ids: string[]; last_sync: string | null }
+
+async function userId(req: Request): Promise<string | null> {
+  const auth = req.headers.get("Authorization");
+  if (!auth) return null;
+  const r = await fetch(`${SB_URL}/auth/v1/user`, { headers: { Authorization: auth, apikey: SERVICE } });
+  if (!r.ok) return null;
+  const u = await r.json();
+  return typeof u?.id === "string" ? u.id : null;
+}
+
+const db = (path: string, init: RequestInit = {}) =>
+  fetch(`${SB_URL}/rest/v1/${path}`, { ...init, headers: { ...svcHeaders(), "Content-Type": "application/json", ...(init.headers ?? {}) } });
+
+async function readKeys(owner: string): Promise<Keys | null> {
+  const r = await db(`bank_keys?owner_id=eq.${owner}&select=*`);
+  if (!r.ok) {
+    const t = await r.text();
+    if (/bank_keys|42P01|PGRST205/.test(t)) throw new Error("Falta a tabela bank_keys: no Início do My Space, use Copiar SQL e rode no SQL Editor do Supabase.");
+    throw new Error(`Erro no banco de dados (${r.status}).`);
+  }
+  const rows = await r.json();
+  return rows[0] ?? null;
+}
+async function writeKeys(k: Keys) {
+  const r = await db("bank_keys?on_conflict=owner_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ ...k, updated_at: new Date().toISOString() }) });
+  if (!r.ok) throw new Error(`Não consegui guardar as chaves (${r.status}).`);
+}
+
+const status = (k: Keys | null) => k
+  ? { configured: true, itemIds: k.item_ids, lastSync: k.last_sync, clientIdHint: `${k.client_id.slice(0, 4)}…` }
+  : { configured: false, itemIds: [], lastSync: null, clientIdHint: null };
+
+async function call(method: string, url: string, opts: { body?: unknown; apiKey?: string } = {}) {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json", Accept: "application/json", ...(opts.apiKey ? { "X-API-KEY": opts.apiKey } : {}) },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+  } catch {
+    throw new Error("Sem conexão com o Pluggy. Tente de novo.");
+  }
+  const text = await res.text();
+  let json: any = null;
+  try { json = text ? JSON.parse(text) : null; } catch { /* não-JSON */ }
+  if (!res.ok) {
+    if (res.status === 401 || res.status === 403) throw new Error(url.endsWith("/auth") ? "O Pluggy recusou o Client ID ou o Client Secret. Confira as chaves." : "O Pluggy negou acesso a esta conexão. Confira o Item ID e se a conexão está compartilhada com a sua aplicação.");
+    if (res.status === 404) throw new Error("Conexão não encontrada no Pluggy. Confira o Item ID.");
+    if (res.status === 429) throw new Error("O Pluggy pediu para esperar um pouco (muitas consultas). Tente daqui a alguns minutos.");
+    throw new Error(`O Pluggy respondeu com erro (${res.status})${json?.message ? `: ${json.message}` : ""}.`);
+  }
+  return json;
+}
+
+async function apiKeyFor(k: Keys) {
+  const r = await call("POST", `${PLUGGY}/auth`, { body: { clientId: k.client_id, clientSecret: k.client_secret, nonExpiring: false } });
+  if (!r?.apiKey) throw new Error("O Pluggy não devolveu a chave de acesso.");
+  return r.apiKey as string;
+}
+
+const q = (p: Record<string, unknown>) => "?" + new URLSearchParams(Object.entries(p).filter(([, v]) => v !== undefined && v !== null && v !== "").map(([a, v]) => [a, String(v)])).toString();
+const day = (d: unknown) => (typeof d === "string" ? d.slice(0, 10) : null);
+
+async function allTransactions(apiKey: string, accountId: string, dateFrom: string | null) {
+  const out: any[] = [];
+  let after: string | null | undefined;
+  for (let i = 0; i < 200; i++) {
+    const page = await call("GET", `${PLUGGY}/v2/transactions${q({ accountId, dateFrom, after })}`, { apiKey });
+    out.push(...(page.results ?? []));
+    if (!page.next) break;
+    after = new URL(page.next, PLUGGY).searchParams.get("after");
+    if (!after) break;
+  }
+  return out;
+}
+async function allInvestments(apiKey: string, itemId: string) {
+  const out: any[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const r = await call("GET", `${PLUGGY}/investments${q({ itemId, page, pageSize: 500 })}`, { apiKey });
+    out.push(...(r.results ?? []));
+    if (!r.totalPages || page >= r.totalPages) break;
+  }
+  return out;
+}
+
+async function checkAccess(k: Keys) {
+  const apiKey = await apiKeyFor(k);
+  const found = [];
+  for (const itemId of k.item_ids) {
+    const r = await call("GET", `${PLUGGY}/accounts${q({ itemId })}`, { apiKey });
+    found.push({ itemId, accounts: (r.results ?? []).length });
+  }
+  return found;
+}
+
+/** Só devolve o que o My Space usa (sem documento, conta completa ou titular). */
+async function sync(k: Keys, opts: any) {
+  const sinceByAccount = opts?.sinceByAccount ?? {};
+  const defaultSince = opts?.defaultSince ?? null;
+  const apiKey = await apiKeyFor(k);
+  const items = [];
+  for (const itemId of k.item_ids) {
+    let connector = null;
+    try { const it = await call("GET", `${PLUGGY}/items/${itemId}`, { apiKey }); connector = it?.connector?.name ?? null; } catch { /* acesso pessoal pode não listar o item */ }
+    const acc = await call("GET", `${PLUGGY}/accounts${q({ itemId })}`, { apiKey });
+    const accounts = [];
+    for (const a of acc.results ?? []) {
+      const txs = await allTransactions(apiKey, a.id, sinceByAccount[a.id] || defaultSince);
+      accounts.push({
+        id: a.id, type: a.type, subtype: a.subtype, name: a.marketingName || a.name, number: a.number ? String(a.number).replace(/\D/g, "").slice(-4) || null : null,
+        balance: a.balance, currency: a.currencyCode,
+        transactions: txs.map((t: any) => ({
+          id: t.id, date: day(t.date), description: t.merchant?.name || t.merchant?.businessName || t.description || t.descriptionRaw || "Lançamento",
+          amount: t.amountInAccountCurrency ?? t.amount, type: t.type, status: t.status || "POSTED", category: t.category || null,
+          installment: t.creditCardMetadata?.totalInstallments ? `${t.creditCardMetadata.installmentNumber}/${t.creditCardMetadata.totalInstallments}` : null,
+        })),
+      });
+    }
+    let investments: any[] = [];
+    try {
+      investments = (await allInvestments(apiKey, itemId)).map((i: any) => ({
+        id: i.id, name: i.name, code: i.code, type: i.type, subtype: i.subtype, balance: i.balance, amount: i.amount, amountOriginal: i.amountOriginal,
+        quantity: i.quantity, date: day(i.date), purchaseDate: day(i.purchaseDate) || day(i.issueDate), status: i.status, institution: i.institution?.name ?? null,
+      }));
+    } catch (e) {
+      if (!/negou acesso|não encontrada/.test(String((e as Error).message))) throw e;
+    }
+    items.push({ itemId, connector, accounts, investments });
+  }
+  const syncedAt = new Date().toISOString();
+  await writeKeys({ ...k, last_sync: syncedAt });
+  return { items, syncedAt };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    const owner = await userId(req);
+    if (!owner) return reply({ ok: false, error: "Entre na sua conta do My Space para conectar os bancos." }, 401);
+    const { action, input } = await req.json().catch(() => ({}));
+    const keys = await readKeys(owner);
+    if (action === "status") return reply({ ok: true, value: status(keys) });
+    if (action === "save") {
+      const clientId = String(input?.clientId ?? "").trim();
+      const clientSecret = String(input?.clientSecret ?? "").trim();
+      const itemIds = [...new Set(String(input?.itemIds ?? "").split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean))];
+      if (!clientId) throw new Error("Informe o Client ID.");
+      if (!clientSecret && !(keys && keys.client_id === clientId)) throw new Error("Informe o Client Secret.");
+      if (!itemIds.length) throw new Error("Informe pelo menos um Item ID.");
+      const bad = itemIds.find((id) => !ITEM_RE.test(id));
+      if (bad) throw new Error(`"${bad}" não parece um Item ID (formato 8-4-4-4-12).`);
+      const k: Keys = { owner_id: owner, client_id: clientId, client_secret: clientSecret || keys!.client_secret, item_ids: itemIds, last_sync: keys && keys.client_id === clientId ? keys.last_sync : null };
+      const found = await checkAccess(k); // chave errada nunca fica salva
+      await writeKeys(k);
+      return reply({ ok: true, value: { status: status(k), found } });
+    }
+    if (!keys) throw new Error("Conecte o Pluggy primeiro.");
+    if (action === "test") return reply({ ok: true, value: await checkAccess(keys) });
+    if (action === "sync") return reply({ ok: true, value: await sync(keys, input) });
+    if (action === "clear") {
+      await db(`bank_keys?owner_id=eq.${owner}`, { method: "DELETE" });
+      return reply({ ok: true, value: status(null) });
+    }
+    throw new Error("Ação desconhecida.");
+  } catch (e) {
+    return reply({ ok: false, error: (e as Error).message ?? String(e) });
+  }
+});
